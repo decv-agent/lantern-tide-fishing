@@ -3,7 +3,7 @@
 // and tension meter the fight is read from.
 
 import { BAITS, GOAL, SPOTS, UPGRADES, VIEW } from "./config.js";
-import { clockOf, gradeOf, phaseOf, tensionCap } from "./world.js";
+import { clockOf, gradeOf, hotSpot, phaseOf, tensionCap } from "./world.js";
 import { drawFish } from "./fish-art.js";
 import { roundRect } from "./scene.js";
 
@@ -29,6 +29,7 @@ export function drawPanels(ctx, s) {
   if (s.mode === "title") drawTitle(ctx, s);
   if (s.mode === "caught" && s.caught) drawCatchCard(ctx, s);
   if (s.mode === "end") drawEndOfNight(ctx, s);
+  if (s.mode !== "title" && s.mode !== "end") drawAlmanac(ctx, s);
   if (s.paused) drawPaused(ctx);
 }
 
@@ -47,7 +48,7 @@ function drawSidePanel(ctx, s) {
   ctx.fillStyle = "#ffe9b8"; ctx.font = "900 31px Georgia, serif";
   ctx.fillText("LANTERN TIDE", PX + 16, 42);
   ctx.fillStyle = "#9db8ff"; ctx.font = "700 15px system-ui, sans-serif";
-  ctx.fillText("one night · one lantern · twelve fish", PX + 17, 66);
+  ctx.fillText("one night · one lantern · nine species", PX + 17, 66);
 
   // ledger strip: clock, coins, catches, casts
   const cells = [
@@ -85,6 +86,11 @@ function drawSidePanel(ctx, s) {
     ctx.fillText(sp.short, b.x + b.w / 2, b.y + 27);
     ctx.font = "700 12px system-ui, sans-serif";
     ctx.fillText(sp.depth, b.x + b.w / 2, b.y + 43);
+    if (i === hotSpot(s)) {
+      ctx.fillStyle = "#ffcf5c"; roundRect(ctx, b.x + b.w - 52, b.y - 2, 56, 18, 9); ctx.fill();
+      ctx.fillStyle = "#3a2400"; ctx.font = "900 11px system-ui, sans-serif";
+      ctx.fillText("★ HOT", b.x + b.w - 24, b.y + 11);
+    }
   });
   ctx.textAlign = "left";
   ctx.fillStyle = "#8fa3d9"; ctx.font = "900 13px system-ui, sans-serif";
@@ -199,6 +205,18 @@ const PROMPTS = {
   caught: "Click / SPACE to keep fishing",
 };
 
+// Tide Almanac chip: the night's forecast, always readable at a glance.
+function drawAlmanac(ctx, s) {
+  const ph = phaseOf(s), hot = SPOTS[hotSpot(s)];
+  const text = `☾ TIDE ALMANAC · ${ph.label}: ${hot.short} ★ HOT (+20%) — ${ph.tide}`;
+  ctx.font = "800 15.5px system-ui, sans-serif";
+  const tw = Math.min(VIEW.panelX - 24, ctx.measureText(text).width + 30);
+  panelBox(ctx, 12, 72, tw, 32, "rgba(8,20,34,0.88)");
+  ctx.fillStyle = "#a8ffd8"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(text, 27, 89);
+  ctx.textBaseline = "alphabetic";
+}
+
 function drawPrompt(ctx, s) {
   const text = s.messageT > 0 && s.message ? s.message : PROMPTS[s.mode];
   if (!text || s.mode === "title" || s.mode === "end") return;
@@ -269,9 +287,10 @@ function drawTitle(ctx, s) {
   ctx.fillText("LANTERN TIDE", VIEW.panelX / 2, 168);
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#ffe9b8"; ctx.font = "italic 700 27px Georgia, serif";
-  ctx.fillText("One night. One lantern. Twelve fish worth the telling.", VIEW.panelX / 2, 212);
+  ctx.fillText("One night. One lantern. Nine species worth the telling.", VIEW.panelX / 2, 212);
   const lines = [
-    "Pick a spot and a bait — the hour changes who feeds.",
+    "Read the Tide Almanac: the hot spot rotates by the hour,",
+    "and legends feed under the aurora veil. +20% in hot water.",
     "Charge the cast into the lit water. Read the bobber:",
     "a nibble is a lie; a TRUE bite pulls it under — strike!",
     "Then the fight: reel while it rests, ease off and lean",
@@ -303,7 +322,7 @@ function drawCatchCard(ctx, s) {
   ctx.fillStyle = "#ffd166"; ctx.font = "900 25px system-ui, sans-serif";
   ctx.fillText(`${e.kg.toFixed(2)} kg · ${e.rarity} · +${e.coins}¢`, x + w / 2, y + 276);
   ctx.fillStyle = "#9db8ff"; ctx.font = "700 17px system-ui, sans-serif";
-  ctx.fillText(`${e.spot} at ${e.time} · night's worth ${s.earned}¢`, x + w / 2, y + 306);
+  ctx.fillText(e.tideBonus ? `${e.spot} at ${e.time} · ★ tide-hot bonus +${e.tideBonus}¢ · night's worth ${s.earned}¢` : `${e.spot} at ${e.time} · night's worth ${s.earned}¢`, x + w / 2, y + 306);
   ctx.textAlign = "left";
 }
 

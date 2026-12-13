@@ -39,7 +39,7 @@ export function applyShot(s, shot) {
     s.ripples.forEach((r) => { r.r = r.max * 0.7; r.a = 0.65; });
   } else if (shot === "bite") {
     // Dusk at the dock: bobber pulled under, TRUE BITE, trout below.
-    s.castsUsed = 2; s.castsLeft = 16; s.coins = 27; s.earned = 27;
+    s.castsUsed = 6; s.castsLeft = 12; s.coins = 27; s.earned = 27;
     s.log = [{ name: "Ember Perch", kg: 0.62, coins: 15, rarity: "Common", spot: "Reed Shallows", time: "17:36", sp: byId("perch") },
              { name: "Silver Dace", kg: 0.41, coins: 12, rarity: "Common", spot: "Reed Shallows", time: "17:12", sp: byId("dace") }];
     s.best = s.log[0];
@@ -51,7 +51,7 @@ export function applyShot(s, shot) {
   } else if (shot === "shop") {
     // Twilight, tackle shop open, coins to spend, cast charging to Moonpool.
     seedLog(s);
-    s.castsUsed = 6; s.castsLeft = 12; s.coins = 214;
+    s.castsUsed = 11; s.castsLeft = 7; s.coins = 214;
     s.spot = 2; s.bait = 1; s.panel = "shop"; s.mode = "charging";
     s.power = 0.82; s.upgrades = { lantern: true };
     s.message = ""; s.messageT = 0;

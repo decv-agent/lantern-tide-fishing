@@ -2,7 +2,7 @@
 // the angler, the line — and the fish, shadowed below or leaping on it.
 
 import { SPOTS, VIEW } from "./config.js";
-import { phaseOf, rodTip } from "./world.js";
+import { auroraOf, hotSpot, phaseOf, rodTip } from "./world.js";
 import { drawFish } from "./fish-art.js";
 
 const W = VIEW.panelX, WY = VIEW.waterY;
@@ -31,6 +31,7 @@ function drawSky(ctx, s, ph) {
     ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.29); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  drawAurora(ctx, s, ph);
   // moon / setting sun
   const mx = 716, my = 118 - ph.glow * 26, mr = 44;
   const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.4);
@@ -55,6 +56,39 @@ function drawSky(ctx, s, ph) {
     ctx.ellipse(cx + 70, cy + 8, 90, 12, 0, 0, 6.29);
     ctx.fill();
   }
+}
+
+// Aurora veil: ribbons that brighten as the night deepens — the almanac's
+// promise made visible. Legends feed under it (see world.pickSpecies).
+function drawAurora(ctx, s, ph) {
+  const a = ph.aurora; if (!a) return;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  const bands = [["rgba(80,255,190,", 58, 26], ["rgba(90,200,255,", 92, 34], ["rgba(190,120,255,", 128, 22]];
+  bands.forEach(([rgb, baseY, amp], bi) => {
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath();
+      for (let x = -20; x <= W + 20; x += 18) {
+        const y = baseY + Math.sin(x * 0.006 + s.t * 0.35 + bi * 1.7) * amp + Math.sin(x * 0.017 - s.t * 0.22) * 9 + layer * 13;
+        if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let x = W + 20; x >= -20; x -= 18) {
+        const y = baseY + 54 + layer * 16 + Math.sin(x * 0.006 + s.t * 0.35 + bi * 1.7) * amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = `${rgb}${(0.10 + a * 0.17) * (1 - layer * 0.28)})`;
+      ctx.fill();
+    }
+  });
+  for (let x = 40; x < W; x += 26) { // hanging rays
+    const top = 66 + Math.sin(x * 0.006 + s.t * 0.35) * 24;
+    const len = 70 + a * 90 + Math.sin(x * 0.05 + s.t) * 18;
+    const g = ctx.createLinearGradient(0, top, 0, top + len);
+    g.addColorStop(0, `rgba(110,255,205,${0.20 * a})`);
+    g.addColorStop(1, "rgba(110,255,205,0)");
+    ctx.fillStyle = g; ctx.fillRect(x, top, 7, len);
+  }
+  ctx.restore();
 }
 
 function drawFarShore(ctx, s, ph) {
@@ -123,6 +157,14 @@ function drawWater(ctx, s, ph) {
     ctx.fillRect(x - w / 2, y, w, 2.2);
   }
   ctx.restore();
+  if (ph.aurora > 0) { // aurora shimmer on the surface
+    for (let i = 0; i < 34; i++) {
+      const y = WY + 10 + i * 8.6;
+      const x = 300 + ((i * 173) % 560) + Math.sin(s.t * 1.7 + i * 2.3) * 22;
+      ctx.fillStyle = i % 3 ? `rgba(90,255,195,${0.16 * ph.aurora})` : `rgba(170,130,255,${0.14 * ph.aurora})`;
+      ctx.fillRect(x, y, 26 + (i % 4) * 14, 2.4);
+    }
+  }
   // lantern reflection column under the dock lantern
   for (let i = 0; i < 30; i++) {
     const y = WY + 6 + i * 9.6;
@@ -157,7 +199,7 @@ function drawWater(ctx, s, ph) {
     ctx.fillStyle = active ? "#ffe9b8" : "rgba(200,230,255,0.5)";
     ctx.font = `700 ${active ? 19 : 15}px system-ui, sans-serif`;
     ctx.textAlign = "center";
-    ctx.fillText(label, (x0 + x1) / 2, VIEW.h - 16);
+    ctx.fillText(i === hotSpot(s) ? `${label}  ★ HOT` : label, Math.min((x0 + x1) / 2, W - 118), VIEW.h - 16);
   });
   // reeds + lily pads in the shallows
   ctx.strokeStyle = "#2e7d5b"; ctx.lineWidth = 3.4; ctx.lineCap = "round";

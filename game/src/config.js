@@ -5,10 +5,10 @@
 export const VIEW = { w: 1280, h: 720, waterY: 402, panelX: 896 };
 
 export const PHASES = [
-  { id: "dusk", label: "Dusk", sky: ["#2b2a5e", "#7a3b69", "#e8845c"], sun: "#ffb36b", glow: 0.55 },
-  { id: "twilight", label: "Twilight", sky: ["#141a3d", "#3c2a63", "#a34a6b"], sun: "#ff9d76", glow: 0.8 },
-  { id: "night", label: "Night", sky: ["#060b26", "#12204d", "#1d3a63"], sun: "#f4ead2", glow: 1 },
-  { id: "deepnight", label: "Deep Night", sky: ["#03061a", "#0a1738", "#12305a"], sun: "#eef2ff", glow: 1 },
+  { id: "dusk", label: "Dusk", sky: ["#2b2a5e", "#7a3b69", "#e8845c"], sun: "#ffb36b", glow: 0.55, hot: 0, tide: "Ebb tide floods the shallows", aurora: 0 },
+  { id: "twilight", label: "Twilight", sky: ["#141a3d", "#3c2a63", "#a34a6b"], sun: "#ff9d76", glow: 0.8, hot: 1, tide: "Lantern light pulls hunters to the dock", aurora: 0.18 },
+  { id: "night", label: "Night", sky: ["#060b26", "#12204d", "#1d3a63"], sun: "#f4ead2", glow: 1, hot: 2, tide: "Aurora veil — legends stir in the deep", aurora: 0.65 },
+  { id: "deepnight", label: "Deep Night", sky: ["#03061a", "#0a1738", "#12305a"], sun: "#eef2ff", glow: 1, hot: 2, tide: "Aurora at full veil — Old Lanternjaw feeds", aurora: 1 },
 ];
 
 export const SPOTS = [

@@ -36,6 +36,10 @@ export const clockOf = (s) => {
 export const tensionCap = (s) => (s.upgrades.line ? 130 : 100);
 export const hookWindow = (s, sp) => sp.window + (s.upgrades.lantern ? 0.35 : 0);
 export const reelRate = (s) => (s.upgrades.rod ? 1.35 : 1);
+// Tide Almanac: the hot spot rotates with the hour; under the aurora veil
+// rare and legendary fish feed boldly. Reading the almanac is a real edge.
+export const hotSpot = (s) => phaseOf(s).hot;
+export const auroraOf = (s) => phaseOf(s).aurora;
 
 export function say(s, text, dur = 2.6) { s.message = text; s.messageT = dur; }
 
@@ -50,6 +54,9 @@ export function pickSpecies(s, castFrac) {
     if (!inBand) w *= sp.spot === s.spot ? 0.35 : 1.6;
     if (sp.rarity === "Legendary") w *= 0.32 + bait.rare * 0.5;
     if (sp.rarity === "Rare") w *= 0.65;
+    if (sp.spot === hotSpot(s) && s.spot === hotSpot(s)) w *= 1.9; // tide-hot water
+    if (auroraOf(s) > 0 && sp.rarity === "Legendary") w *= 1 + auroraOf(s) * 1.6;
+    if (auroraOf(s) > 0 && sp.rarity === "Rare") w *= 1 + auroraOf(s) * 0.7;
     return { sp, w };
   });
   let total = pool.reduce((a, p) => a + p.w, 0), roll = s.rng.next() * total;
@@ -82,7 +89,7 @@ function landLure(s) {
   s.bobber = { x: s.lure.tx, y: VIEW.waterY + 4, dip: 0 };
   s.lure = null; s.mode = "wait";
   ripple(s, s.bobber.x, 46); sfx.plop();
-  say(s, `${SPOTS[s.spot].name} · ${BAITS[s.bait].name} down. Watch the bobber…`, 2.2);
+  say(s, s.spot === hotSpot(s) ? `${SPOTS[s.spot].name} is tide-hot — +20% coins. Watch the bobber…` : `${SPOTS[s.spot].name} · ${BAITS[s.bait].name} down. Watch the bobber…`, 2.2);
 }
 
 export function ripple(s, x, r = 30) { s.ripples.push({ x, r: 6, max: r, a: 0.75 }); }
@@ -119,8 +126,10 @@ function endCast(s) {
 
 export function landFish(s) {
   const { sp, kg } = s.fish;
-  const coins = Math.round(sp.coins * (0.7 + kg / sp.kg[1] * 0.7));
-  const entry = { name: sp.name, kg: +kg.toFixed(2), coins, rarity: sp.rarity, spot: SPOTS[s.spot].name, time: clockOf(s), sp };
+  const base = Math.round(sp.coins * (0.7 + kg / sp.kg[1] * 0.7));
+  const tideBonus = s.spot === hotSpot(s) ? Math.round(base * 0.2) : 0; // almanac pays
+  const coins = base + tideBonus;
+  const entry = { name: sp.name, kg: +kg.toFixed(2), coins, tideBonus, rarity: sp.rarity, spot: SPOTS[s.spot].name, time: clockOf(s), sp };
   s.log.unshift(entry); s.coins += coins; s.earned += coins;
   if (!s.best || kg > s.best.kg) s.best = entry;
   s.caught = entry; s.mode = "caught"; s.fight = null; s.bobber = null;
