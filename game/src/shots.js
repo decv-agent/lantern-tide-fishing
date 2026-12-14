@@ -22,6 +22,14 @@ function seedLog(s) {
     return { name: sp.name, kg, coins, rarity: sp.rarity, spot, time, sp };
   });
   s.coins = 186; s.earned = 365; s.best = s.log[4];
+  // Orders posed consistently with the log: trout landed, a 4.06 kg
+  // heavyweight landed, one of two Moonpool fish in.
+  s.orders = [
+    { kind: "species", spId: "trout", need: 1, reward: 60, buyer: "Mira the innkeeper", progress: 1, filled: true },
+    { kind: "spot", spot: 2, need: 2, reward: 110, buyer: "the observatory", progress: 1, filled: false },
+    { kind: "weight", kg: 3, need: 1, reward: 80, buyer: "Old Fenwick", progress: 1, filled: true },
+  ];
+  s.ordersFilled = 2; s.orderBonus = 140;
   s.castsUsed = 11; s.castsLeft = 7;
 }
 

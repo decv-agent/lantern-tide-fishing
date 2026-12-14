@@ -3,7 +3,7 @@
 // and tension meter the fight is read from.
 
 import { BAITS, GOAL, SPOTS, UPGRADES, VIEW } from "./config.js";
-import { clockOf, gradeOf, hotSpot, phaseOf, tensionCap } from "./world.js";
+import { clockOf, gradeOf, hotSpot, orderLabel, phaseOf, tensionCap } from "./world.js";
 import { drawFish } from "./fish-art.js";
 import { roundRect } from "./scene.js";
 
@@ -29,7 +29,7 @@ export function drawPanels(ctx, s) {
   if (s.mode === "title") drawTitle(ctx, s);
   if (s.mode === "caught" && s.caught) drawCatchCard(ctx, s);
   if (s.mode === "end") drawEndOfNight(ctx, s);
-  if (s.mode !== "title" && s.mode !== "end") drawAlmanac(ctx, s);
+  if (s.mode !== "title" && s.mode !== "end") { drawAlmanac(ctx, s); drawOrders(ctx, s); }
   if (s.paused) drawPaused(ctx);
 }
 
@@ -217,6 +217,22 @@ function drawAlmanac(ctx, s) {
   ctx.textBaseline = "alphabetic";
 }
 
+
+// Harbour Orders strip: the three pinned bounties, progress at a glance.
+function drawOrders(ctx, s) {
+  const y = 110, x0 = 12, w = VIEW.panelX - 24, chipW = (w - 16) / 3;
+  ctx.font = "900 12px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  s.orders.forEach((o, i) => {
+    const x = x0 + i * (chipW + 8);
+    panelBox(ctx, x, y, chipW, 30, o.filled ? "rgba(16,52,36,0.92)" : "rgba(24,18,8,0.88)");
+    ctx.fillStyle = o.filled ? "#7fe3c3" : "#ffd166";
+    const text = `${o.filled ? "✓" : "⚓"} ${orderLabel(o)} · ${o.buyer} +${o.reward}¢ ${Math.min(o.progress, o.need)}/${o.need}`;
+    ctx.font = "800 13px system-ui, sans-serif";
+    ctx.fillText(text, x + 10, y + 16, chipW - 18);
+  });
+  ctx.textBaseline = "alphabetic";
+}
+
 function drawPrompt(ctx, s) {
   const text = s.messageT > 0 && s.message ? s.message : PROMPTS[s.mode];
   if (!text || s.mode === "title" || s.mode === "end") return;
@@ -291,6 +307,8 @@ function drawTitle(ctx, s) {
   const lines = [
     "Read the Tide Almanac: the hot spot rotates by the hour,",
     "and legends feed under the aurora veil. +20% in hot water.",
+    "Fill the harbour orders pinned beneath it — named buyers",
+    "pay a bonus bounty for exactly the right fish.",
     "Charge the cast into the lit water. Read the bobber:",
     "a nibble is a lie; a TRUE bite pulls it under — strike!",
     "Then the fight: reel while it rests, ease off and lean",
@@ -298,7 +316,7 @@ function drawTitle(ctx, s) {
     `Earn ${GOAL.coins}¢ and land ${GOAL.catches} fish before the casts run out.`,
   ];
   ctx.font = "600 22px system-ui, sans-serif"; ctx.fillStyle = "#e6eeff";
-  lines.forEach((l, i) => ctx.fillText(l, VIEW.panelX / 2, 268 + i * 33));
+  lines.forEach((l, i) => ctx.fillText(l, VIEW.panelX / 2, 258 + i * 30));
   const pulse = 0.75 + Math.sin(s.t * 4) * 0.25;
   ctx.globalAlpha = pulse;
   ctx.fillStyle = "#ffd166"; ctx.font = "900 30px system-ui, sans-serif";
@@ -322,14 +340,14 @@ function drawCatchCard(ctx, s) {
   ctx.fillStyle = "#ffd166"; ctx.font = "900 25px system-ui, sans-serif";
   ctx.fillText(`${e.kg.toFixed(2)} kg · ${e.rarity} · +${e.coins}¢`, x + w / 2, y + 276);
   ctx.fillStyle = "#9db8ff"; ctx.font = "700 17px system-ui, sans-serif";
-  ctx.fillText(e.tideBonus ? `${e.spot} at ${e.time} · ★ tide-hot bonus +${e.tideBonus}¢ · night's worth ${s.earned}¢` : `${e.spot} at ${e.time} · night's worth ${s.earned}¢`, x + w / 2, y + 306);
+  ctx.fillText(e.orderBonus ? `⚓ ORDER FILLED — ${e.orderFilled}: +${e.orderBonus}¢ bounty · night's worth ${s.earned}¢` : e.tideBonus ? `${e.spot} at ${e.time} · ★ tide-hot bonus +${e.tideBonus}¢ · night's worth ${s.earned}¢` : `${e.spot} at ${e.time} · night's worth ${s.earned}¢`, x + w / 2, y + 306);
   ctx.textAlign = "left";
 }
 
 function drawEndOfNight(ctx, s) {
   ctx.fillStyle = "rgba(4,8,24,0.68)"; ctx.fillRect(0, 0, VIEW.panelX, VIEW.h);
   const { grade, title } = gradeOf(s);
-  const w = 600, h = 470, x = (VIEW.panelX - w) / 2, y = 96;
+  const w = 600, h = 500, x = (VIEW.panelX - w) / 2, y = 78;
   panelBox(ctx, x, y, w, h, "rgba(10,18,44,0.97)");
   ctx.textAlign = "center";
   ctx.fillStyle = "#9db8ff"; ctx.font = "900 20px system-ui, sans-serif";
@@ -344,10 +362,11 @@ function drawEndOfNight(ctx, s) {
     [`Best fish`, s.best ? `${s.best.name} · ${s.best.kg.toFixed(2)} kg` : "—"],
     [`Escaped / snapped`, `${s.escaped} / ${s.snapped}`],
     [`Species in the log`, `${new Set(s.log.map((e) => e.name)).size} of 9`],
+    [`Harbour orders filled`, `${s.ordersFilled} of 3 (+${s.orderBonus}¢)`],
   ];
   ctx.font = "700 22px system-ui, sans-serif";
   rows.forEach(([k, v], i) => {
-    const yy = y + 252 + i * 38;
+    const yy = y + 240 + i * 33;
     ctx.textAlign = "left"; ctx.fillStyle = "#9db8ff"; ctx.fillText(k, x + 70, yy);
     ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.fillText(v, x + w - 70, yy);
   });

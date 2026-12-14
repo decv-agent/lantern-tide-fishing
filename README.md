@@ -15,7 +15,11 @@ night's forecast: the tide-hot spot rotates by the hour (+20% coins and richer
 water there), and as the aurora veil brightens over the lake, rare and
 legendary fish feed boldly beneath it — read the almanac, then choose. Every catch lands in the log with
 its weight and worth; coins buy a cedar rod, silk line, a brighter lantern and a
-bigger creel. Earn 420¢ and land 10 fish before the casts run out for the S grade.
+bigger creel. Three **Harbour Orders** are pinned under the almanac each night —
+Mira the innkeeper wants a Lantern Trout, Old Fenwick a heavyweight, the
+observatory Moonpool fish — and the right fish pays its worth plus the buyer's
+bounty, steering spot and bait choice all night. Earn 420¢ and land 10 fish
+before the casts run out for the S grade.
 
 - Keyboard + mouse, generated WebAudio sounds, no network, no build step
 - Static files under `game/`; `main.ts` hands the game and screenshots in

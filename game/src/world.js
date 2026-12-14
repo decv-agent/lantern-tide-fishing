@@ -12,6 +12,7 @@ export function newNight(seed = 1) {
     spot: 1, bait: 1, panel: "log", paused: false,
     castsLeft: GOAL.casts, castsUsed: 0, coins: 0, earned: 0,
     log: [], best: null, escaped: 0, snapped: 0,
+    orders: makeOrders(seed), ordersFilled: 0, orderBonus: 0,
     upgrades: {}, message: "", messageT: 0, toast: null,
     aimX: 640, power: 0, powerDir: 1,
     bobber: null, lure: null, fish: null, shadows: [],
@@ -40,6 +41,61 @@ export const reelRate = (s) => (s.upgrades.rod ? 1.35 : 1);
 // rare and legendary fish feed boldly. Reading the almanac is a real edge.
 export const hotSpot = (s) => phaseOf(s).hot;
 export const auroraOf = (s) => phaseOf(s).aurora;
+
+
+// Harbour Orders: three named buyers pin bounties under the almanac each
+// night — a species for the inn, a heavyweight for Fenwick, a spot tally for
+// the weavers. The right fish pays twice: its worth, plus the buyer's bonus.
+// Orders steer spot and bait choice all night; filling all three is its own
+// quiet victory beside the coin goal.
+const ORDER_POOL = [
+  { kind: "species", spId: "trout", need: 1, reward: 60, buyer: "Mira the innkeeper" },
+  { kind: "species", spId: "catfish", need: 1, reward: 90, buyer: "the soup kitchen" },
+  { kind: "species", spId: "eel", need: 1, reward: 100, buyer: "the lamp-keeper" },
+  { kind: "species", spId: "frogfish", need: 2, reward: 70, buyer: "the reed-weavers" },
+  { kind: "spot", spot: 0, need: 3, reward: 70, buyer: "the reed-weavers" },
+  { kind: "spot", spot: 1, need: 3, reward: 80, buyer: "the dockhands" },
+  { kind: "spot", spot: 2, need: 2, reward: 110, buyer: "the observatory" },
+  { kind: "weight", kg: 3, need: 1, reward: 80, buyer: "Old Fenwick" },
+  { kind: "weight", kg: 2, need: 2, reward: 90, buyer: "Mira the innkeeper" },
+  { kind: "rarity", need: 2, reward: 100, buyer: "the harbourmaster" },
+];
+function makeOrders(seed) {
+  let h = (seed * 2654435761) >>> 0 || 1;
+  const pick = (arr) => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return arr[h % arr.length]; };
+  const chosen = [
+    pick(ORDER_POOL.filter((o) => o.kind === "species")),
+    pick(ORDER_POOL.filter((o) => o.kind === "spot")),
+    pick(ORDER_POOL.filter((o) => o.kind === "weight" || o.kind === "rarity")),
+  ];
+  return chosen.map((o) => ({ ...o, progress: 0, filled: false }));
+}
+export function orderLabel(o) {
+  if (o.kind === "species") return `${SPECIES.find((sp) => sp.id === o.spId).name} ×${o.need}`;
+  if (o.kind === "spot") return `${SPOTS[o.spot].short} fish ×${o.need}`;
+  if (o.kind === "weight") return `fish ≥${o.kg} kg ×${o.need}`;
+  return `Rare+ fish ×${o.need}`;
+}
+function orderMatches(o, entry) {
+  if (o.kind === "species") return entry.sp.id === o.spId;
+  if (o.kind === "spot") return entry.spot === SPOTS[o.spot].name;
+  if (o.kind === "weight") return entry.kg >= o.kg;
+  return entry.rarity === "Rare" || entry.rarity === "Legendary";
+}
+// Advance every open order this catch counts toward; pay filled bounties.
+function settleOrders(s, entry) {
+  entry.orderBonus = 0; entry.orderFilled = null;
+  for (const o of s.orders) {
+    if (o.filled || !orderMatches(o, entry)) continue;
+    o.progress++;
+    if (o.progress >= o.need) {
+      o.filled = true; s.ordersFilled++; s.orderBonus += o.reward;
+      entry.orderBonus += o.reward;
+      entry.orderFilled = `${orderLabel(o)} for ${o.buyer}`;
+    }
+  }
+  if (entry.orderBonus) { s.coins += entry.orderBonus; s.earned += entry.orderBonus; }
+}
 
 export function say(s, text, dur = 2.6) { s.message = text; s.messageT = dur; }
 
@@ -131,6 +187,7 @@ export function landFish(s) {
   const coins = base + tideBonus;
   const entry = { name: sp.name, kg: +kg.toFixed(2), coins, tideBonus, rarity: sp.rarity, spot: SPOTS[s.spot].name, time: clockOf(s), sp };
   s.log.unshift(entry); s.coins += coins; s.earned += coins;
+  settleOrders(s, entry);
   if (!s.best || kg > s.best.kg) s.best = entry;
   s.caught = entry; s.mode = "caught"; s.fight = null; s.bobber = null;
   s.flash = 0.5; burst(s, 300, 330, 42, sp.rarity === "Legendary" ? "#ffd166" : "#bfeaff", 190);
@@ -153,7 +210,7 @@ export function buyUpgrade(s, id) {
 }
 
 export function gradeOf(s) {
-  const score = s.earned + s.log.length * 18 + (s.best ? s.best.kg * 12 : 0);
+  const score = s.earned + s.log.length * 18 + s.ordersFilled * 40 + (s.best ? s.best.kg * 12 : 0);
   if (s.earned >= GOAL.coins && s.log.length >= GOAL.catches) return { grade: "S", title: "Lantern Legend", score };
   if (score >= 520) return { grade: "A", title: "Master of the Moonpool", score };
   if (score >= 360) return { grade: "B", title: "Dockside Regular", score };
