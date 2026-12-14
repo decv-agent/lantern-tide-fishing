@@ -186,6 +186,8 @@ export function landFish(s) {
   const tideBonus = s.spot === hotSpot(s) ? Math.round(base * 0.2) : 0; // almanac pays
   const coins = base + tideBonus;
   const entry = { name: sp.name, kg: +kg.toFixed(2), coins, tideBonus, rarity: sp.rarity, spot: SPOTS[s.spot].name, time: clockOf(s), sp };
+  entry.isNew = !s.log.some((e) => e.name === sp.name); // Species Atlas discovery
+  entry.atlasCount = new Set([...s.log.map((e) => e.name), sp.name]).size;
   s.log.unshift(entry); s.coins += coins; s.earned += coins;
   settleOrders(s, entry);
   if (!s.best || kg > s.best.kg) s.best = entry;

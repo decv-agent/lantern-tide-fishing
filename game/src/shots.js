@@ -10,9 +10,9 @@ const byId = (id) => SPECIES.find((sp) => sp.id === id);
 function seedLog(s) {
   const rows = [
     ["trout", 1.84, 46, "Lantern Dock", "18:12"],
-    ["perch", 0.62, 15, "Reed Shallows", "17:36"],
+    ["char", 2.94, 112, "Moonpool Deep", "20:58"],
     ["pike", 3.21, 79, "Lantern Dock", "19:24"],
-    ["dace", 0.41, 12, "Reed Shallows", "17:12"],
+    ["grayling", 1.47, 58, "Lantern Dock", "19:02"],
     ["catfish", 4.06, 88, "Lantern Dock", "20:36"],
     ["frogfish", 1.02, 29, "Reed Shallows", "18:48"],
     ["eel", 1.24, 96, "Moonpool Deep", "21:48"],

@@ -48,7 +48,7 @@ function drawSidePanel(ctx, s) {
   ctx.fillStyle = "#ffe9b8"; ctx.font = "900 31px Georgia, serif";
   ctx.fillText("LANTERN TIDE", PX + 16, 42);
   ctx.fillStyle = "#9db8ff"; ctx.font = "700 15px system-ui, sans-serif";
-  ctx.fillText("one night · one lantern · nine species", PX + 17, 66);
+  ctx.fillText("one night · one lantern · 27-species atlas", PX + 17, 66);
 
   // ledger strip: clock, coins, catches, casts
   const cells = [
@@ -140,7 +140,7 @@ function drawLog(ctx, s) {
     ctx.textAlign = "left";
     return;
   }
-  s.log.slice(0, 5).forEach((e, i) => {
+  s.log.slice(0, 4).forEach((e, i) => {
     const y = y0 + i * 52;
     panelBox(ctx, PX + 14, y, PW - 28, 46, i === 0 ? "rgba(64,50,16,0.95)" : "rgba(20,30,64,0.95)");
     drawFish(ctx, e.sp, PX + 58, y + 23, 66, 1, s.t + i, {});
@@ -153,7 +153,7 @@ function drawLog(ctx, s) {
     ctx.textAlign = "left";
   });
   ctx.fillStyle = "#ffe9b8"; ctx.font = "900 17px system-ui, sans-serif";
-  ctx.fillText(`Night's worth so far: ${s.earned}¢ · best ${s.best ? s.best.kg.toFixed(2) + " kg" : "—"}`, PX + 16, y0 + 5 * 52 + 8);
+  ctx.fillText(`Atlas ${new Set(s.log.map((e) => e.name)).size}/27 species · ${s.earned}¢ · best ${s.best ? s.best.kg.toFixed(2) + " kg" : "—"}`, PX + 16, y0 + 4 * 52 + 24);
 }
 
 function drawShop(ctx, s) {
@@ -303,7 +303,7 @@ function drawTitle(ctx, s) {
   ctx.fillText("LANTERN TIDE", VIEW.panelX / 2, 168);
   ctx.shadowBlur = 0;
   ctx.fillStyle = "#ffe9b8"; ctx.font = "italic 700 27px Georgia, serif";
-  ctx.fillText("One night. One lantern. Nine species worth the telling.", VIEW.panelX / 2, 212);
+  ctx.fillText("One night. One lantern. Twenty-seven species in the atlas.", VIEW.panelX / 2, 212);
   const lines = [
     "Read the Tide Almanac: the hot spot rotates by the hour,",
     "and legends feed under the aurora veil. +20% in hot water.",
@@ -333,7 +333,7 @@ function drawCatchCard(ctx, s) {
   ctx.lineWidth = 3; roundRect(ctx, x, y, w, h, 14); ctx.stroke();
   ctx.textAlign = "center";
   ctx.fillStyle = "#7fe3c3"; ctx.font = "900 21px system-ui, sans-serif";
-  ctx.fillText(`CAUGHT!  FISH #${s.log.length} IN THE CREEL`, x + w / 2, y + 42);
+  ctx.fillText(e.isNew ? `★ NEW SPECIES — ATLAS ${e.atlasCount}/27 ★` : `CAUGHT!  FISH #${s.log.length} IN THE CREEL`, x + w / 2, y + 42);
   drawFish(ctx, e.sp, x + w / 2, y + 138, 330, 1, s.t, {});
   ctx.fillStyle = "#fff"; ctx.font = "900 40px Georgia, serif";
   ctx.fillText(e.name, x + w / 2, y + 238);
@@ -361,7 +361,7 @@ function drawEndOfNight(ctx, s) {
     [`Coins earned`, `${s.earned}¢  (goal ${GOAL.coins}¢)`],
     [`Best fish`, s.best ? `${s.best.name} · ${s.best.kg.toFixed(2)} kg` : "—"],
     [`Escaped / snapped`, `${s.escaped} / ${s.snapped}`],
-    [`Species in the log`, `${new Set(s.log.map((e) => e.name)).size} of 9`],
+    [`Species in the log`, `${new Set(s.log.map((e) => e.name)).size} of 27`],
     [`Harbour orders filled`, `${s.ordersFilled} of 3 (+${s.orderBonus}¢)`],
   ];
   ctx.font = "700 22px system-ui, sans-serif";

@@ -4,13 +4,15 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/decv-agent/lantern-tide-fishing/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/decv-agent/lantern-tide-fishing/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
-**Lantern Tide** — one night, one lantern, nine species worth the telling. A complete
+**Lantern Tide** — one night, one lantern, a 27-species atlas to fill. A complete
 fishing game in a desktop browser: pick a spot (Reed Shallows, Lantern Dock,
 Moonpool Deep) and a bait (River Worm, Glow Grub, Silver Spoon), charge a cast into
 the lit water, and read the bobber — a nibble is a lie, a true bite pulls it under.
 Hook it and the fight starts: reel while the fish rests, ease off and lean against
-its surges, or the line snaps. Nine species feed by spot, bait and hour, from Ember
-Perch at dusk to Old Lanternjaw in the deep night. The **Tide Almanac** is the
+its surges, or the line snaps. Twenty-seven species — nine to a water — feed by spot, bait and hour, from
+Firefly Minnows in the reeds to the Veil Serpent and Old Lanternjaw in the
+deep night; every first catch stamps a NEW SPECIES page into your atlas
+(27 to complete, tracked in the log and the night's ledger). The **Tide Almanac** is the
 night's forecast: the tide-hot spot rotates by the hour (+20% coins and richer
 water there), and as the aurora veil brightens over the lake, rare and
 legendary fish feed boldly beneath it — read the almanac, then choose. Every catch lands in the log with
